@@ -20,6 +20,39 @@ RULES = [
     ("three-col-feature-grid", r"(grid-template-columns\s*:\s*repeat\(3|class=[\"'][^\"']*grid-cols-3)", "三欄功能格，模板佈局"),
 ]
 
+def cap_output(result, limit=6000):
+    """Keep serialized JSON within host tool-result budget. Truncation is
+    explicit: flag_count stays the true total, flags_omitted says how many
+    flags were dropped from the list. Never silently lose flags."""
+    result.setdefault("flags_truncated", False)
+    result.setdefault("flags_omitted", 0)
+    while len(json.dumps(result, ensure_ascii=False, indent=2)) > limit and (
+            result.get("flags") or result.get("numbers_found")
+            or result.get("questions_to_ask")
+            or any(f.get("hits") for f in result.get("findings", []))):
+        if result.get("findings") and any(f.get("hits") for f in result["findings"]):
+            for f in result["findings"]:
+                if f.get("hits"):
+                    f["hits"].pop()
+                    result["legacy_trimmed"] = True
+                    break
+            continue
+        if result.get("numbers_found"):
+            result["numbers_found"].pop()
+            result["flags_truncated"] = True
+            continue
+        if result.get("questions_to_ask"):
+            result["questions_to_ask"].pop()
+            result["flags_truncated"] = True
+            continue
+        result["flags"].pop()
+        for legacy in ("issues", "findings"):
+            if result.get(legacy):
+                result[legacy].pop()
+        result["flags_truncated"] = True
+        result["flags_omitted"] += 1
+    return result
+
 def check(html: str):
     lines = html.splitlines()
     findings = []
@@ -43,9 +76,9 @@ def check(html: str):
               "evidence": f["hits"][0]["evidence"] if f["hits"] else "",
               "line": f["hits"][0]["line"] if f["hits"] else 0,
               "count": f["count"]} for f in findings]
-    return {"flags": flags, "flag_count": len(flags),
+    return cap_output({"flags": flags, "flag_count": len(flags),
             "findings": findings, "finding_count": len(findings),
-            "verdict": "PASS" if not findings else "REVIEW"}
+            "verdict": "PASS" if not findings else "REVIEW"})
 
 if __name__ == "__main__":
     html = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
