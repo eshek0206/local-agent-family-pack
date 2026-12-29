@@ -39,5 +39,6 @@ expect("single rounded card not flagged",
 
 expect("unified flags schema", r["flag_count"] == 12 and all(
     set(f) >= {"kind", "detail", "ask"} for f in r["flags"]))
+expect("cap fields present", r["flags_truncated"] is False and r["flags_omitted"] == 0)
 print(f"\n{PASS}/{PASS + FAIL} tests passed")
 sys.exit(1 if FAIL else 0)
