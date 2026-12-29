@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.2 — 2026-12-29 (checklist gaps closed)
+- Trust checker and needs_review now have dedicated tests.
+- Checker output capped at 6000 chars with explicit flags_truncated /
+  flags_omitted (flag_count stays the true total; never silent loss).
+- Completion gate gains attempts.py: 3 consecutive REJECTs archive as
+  failed with audit log, never false-accept.
+- Tests 127 -> 147, 8 suites.
+
 ## 0.3.1 — 2026-12-29 (checklist-verified fixes)
 - Unified checker output schema: claim/doc/slop checkers all emit
   flags[{kind, detail, ask, evidence, line}] + flag_count (legacy

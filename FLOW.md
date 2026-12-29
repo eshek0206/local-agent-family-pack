@@ -21,8 +21,12 @@
 
 ## 介面約定
 
-- 每個檢查模組：文字/檔案入，JSON 出，flags 逐項有 kind/detail/ask；
-  模型只准排序同解釋，唔准發明或刪走 flag。
+- 每個檢查模組：文字/檔案入，JSON 出，flags 逐項有
+  kind/detail/ask/evidence/line + flag_count（真總數）；輸出上限
+  6000 字元，超界明示 flags_truncated/flags_omitted，唔靜默丟；
+  模型只准排序同解釋，唔准發明或刪走 flag，截斷要明講。
+- 驗收重試：attempts.py 計連續 REJECT，3 次歸檔失敗＋審計日誌，
+  永不假放行（0.3.2 入包，全包 147 測試／8 suites）。
 - 邊界：程式保證結構同數字；模型判斷嚴重程度；涉及錢、健康、
   合約嘅決定永遠人手確認。
 - 驗收：每個模組有陷阱樣本＋乾淨樣本測試；打包前跑聯合硬線
