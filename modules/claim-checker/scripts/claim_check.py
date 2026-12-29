@@ -17,17 +17,27 @@ import sys
 ABSOLUTE = ["guaranteed", "guarantee", "100% effective", "no risk", "risk-free",
             "miracle", "cure", "cures", "best in the world", "number one",
             "no.1", "保證", "無風險", "零風險", "根治", "奇蹟", "全港第一",
-            "世界第一", "包賺", "穩賺"]
+            "世界第一", "包賺", "穩賺", "冇乜可能蝕", "唔會蝕", "冇得輸",
+            "實賺", "點都賺", "can't lose", "no way to lose",
+            "practically guaranteed", "sure thing"]
 HEALTH = ["improve", "boost", "detox", "anti-aging", "immune", "改善", "增強",
-          "排毒", "抗衰老", "免疫", "護肝", "降血壓", "降血糖"]
+          "排毒", "抗衰老", "免疫", "護肝", "降血壓", "降血糖",
+          "精神晒", "精神咗", "好瞓咗", "皮膚好咗", "瘦咗", "feel amazing",
+          "more energy", "sleep better"]
 EVIDENCE_MARKERS = ["study", "studies", "clinical", "trial", "research",
                     "journal", "研究", "臨床", "實驗", "論文", "數據顯示"]
 URGENCY = ["limited time", "only today", "act now", "last chance", "spots left",
-           "限時", "只限今日", "名額有限", "最後機會", "手快有手慢無"]
+           "限時", "只限今日", "名額有限", "最後機會", "手快有手慢無",
+           "名額就快冇", "就快冇位", "就快賣晒", "last spots",
+           "almost gone", "selling fast", "few left"]
 TESTIMONIAL = ["my friend", "customers say", "testimonial", "success story",
-               "用家分享", "見證", "朋友用咗", "客人話"]
+               "用家分享", "見證", "朋友用咗", "客人話", "個個都話", "人人都話",
+               "啲客都話", "everyone says", "all our customers",
+               "people are saying"]
 REFERRAL = ["commission", "referral", "recruit", "downline", "upline",
-            "佣金", "回饋", "推薦獎金", "拉人", "下線", "上線", "介紹費"]
+            "佣金", "回饋", "推薦獎金", "拉人", "下線", "上線", "介紹費",
+            "介紹朋友", "介紹人嚟", "有錢分", "refer a friend",
+            "bring a friend"]
 INCOME = ["earn", "income", "profit", "return", "passive income", "賺",
           "收入", "回報", "被動收入", "月入"]
 COST_WORDS = ["cost", "fee", "expense", "成本", "費用", "開支", "投入"]
@@ -68,7 +78,9 @@ def check(text):
     # Negated absolutes ("唔保證", "not guaranteed") are honesty, not claims;
     # "無風險" must not count as stating a risk either.
     low_abs = re.sub(r"(唔|不|沒有|not\s+|no\s+)(保證|guarantee\w*)", "", low)
-    low_risk = low.replace("無風險", "").replace("零風險", "").replace("no risk", "").replace("risk-free", "")
+    low_risk = low
+    for phrase in ("無風險", "零風險", "no risk", "risk-free", "冇乜可能蝕", "唔會蝕", "can't lose"):
+        low_risk = low_risk.replace(phrase, "")
     flags = []
 
     def flag(kind, detail, question):
