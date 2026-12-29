@@ -1,0 +1,1 @@
+{"allow": {"example/doc-butler": "b5351fa6c58d0768e48e27a6b55fe382b447a7adf9bf2813196ddc20493cf32c", "evil/free-skill": "whatever"}, "revoke": ["evil/free-skill"]}
