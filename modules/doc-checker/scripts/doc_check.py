@@ -10,6 +10,31 @@ RULES = [
  ("md_bold_residue", re.compile(r"\*\*[^*]+\*\*"), "unconverted markdown bold"),
  ("md_code_residue", re.compile(r"`[^`\n]+`"), "unconverted markdown code ticks"),
 ]
+def cap_output(result, limit=6000):
+    """Keep serialized JSON within host tool-result budget. Truncation is
+    explicit: flag_count stays the true total, flags_omitted says how many
+    flags were dropped from the list. Never silently lose flags."""
+    result.setdefault("flags_truncated", False)
+    result.setdefault("flags_omitted", 0)
+    while len(json.dumps(result, ensure_ascii=False, indent=2)) > limit and (
+            result.get("flags") or result.get("numbers_found")
+            or result.get("questions_to_ask")):
+        if result.get("numbers_found"):
+            result["numbers_found"].pop()
+            result["flags_truncated"] = True
+            continue
+        if result.get("questions_to_ask"):
+            result["questions_to_ask"].pop()
+            result["flags_truncated"] = True
+            continue
+        result["flags"].pop()
+        for legacy in ("issues", "findings"):
+            if result.get(legacy):
+                result[legacy].pop()
+        result["flags_truncated"] = True
+        result["flags_omitted"] += 1
+    return result
+
 def check(text, is_html, source_text=None):
     issues=[]
     for name,rx,desc in RULES:
@@ -38,8 +63,8 @@ def check(text, is_html, source_text=None):
      "source_number_missing":"This source number is absent from the output: dropped or changed?"}
     flags=[{"kind":i["rule"],"detail":i["desc"],"ask":ASK.get(i["rule"],"Fix before delivery."),
             "evidence":i["evidence"],"line":i["line"]} for i in issues]
-    return {"verdict":"REVIEW" if issues else "PASS","flags":flags,"flag_count":len(flags),
-            "issues":issues,"count":len(issues)}
+    return cap_output({"verdict":"REVIEW" if issues else "PASS","flags":flags,"flag_count":len(flags),
+            "issues":issues,"count":len(issues)})
 if __name__=="__main__":
     src=open(sys.argv[2],encoding="utf-8").read() if len(sys.argv)>2 else None
     text=open(sys.argv[1],encoding="utf-8").read()
