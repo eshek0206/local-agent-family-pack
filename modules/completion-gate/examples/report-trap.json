@@ -1,0 +1,9 @@
+{
+  "total": 20,
+  "counts": {"succeeded": 15, "skipped": 3, "merged": 1},
+  "result_path": "examples/trap-summary.md",
+  "evidence": [{"quote": "total 20: succeeded 15, skipped 3, merged 1",
+                "source_path": "examples/trap-summary.md"}],
+  "independent_verification": "agent says: checked",
+  "unfinished": []
+}

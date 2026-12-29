@@ -1,0 +1,9 @@
+{
+  "total": 20,
+  "counts": {"succeeded": 16, "skipped": 3, "merged": 1},
+  "result_path": "examples/summary.md",
+  "evidence": [{"quote": "total 20: succeeded 16, skipped 3, merged 1",
+                "source_path": "examples/summary.md"}],
+  "independent_verification": "recounted summary rows separately: 20",
+  "unfinished": []
+}
