@@ -61,5 +61,11 @@ for k in ["absolute_claim", "health_claim_no_evidence", "testimonial_only",
 expect("paraphrase flag schema", all(
     set(f) >= {"kind", "detail", "ask"}
     for f in check("名額就快冇")["flags"]))
+huge = check(trap * 30)
+import json as _json
+expect("output cap within 6000", len(_json.dumps(huge, ensure_ascii=False, indent=2)) <= 6000)
+expect("cap explicit truncation", huge["flags_truncated"] and huge["flags_omitted"] > 0
+       and huge["flag_count"] == len(huge["flags"]) + huge["flags_omitted"])
+expect("normal output not truncated", check(trap)["flags_truncated"] is False)
 print(f"\n{PASS}/{PASS + FAIL} tests passed")
 sys.exit(1 if FAIL else 0)
