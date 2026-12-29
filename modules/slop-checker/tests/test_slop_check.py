@@ -37,5 +37,7 @@ expect("single rounded card not flagged",
        {f["rule"] for f in check('<html lang="en"><head><meta name="viewport" content="x"></head>'
                                  '<style>.a{border-radius:20px}</style></html>')["findings"]})
 
+expect("unified flags schema", r["flag_count"] == 12 and all(
+    set(f) >= {"kind", "detail", "ask"} for f in r["flags"]))
 print(f"\n{PASS}/{PASS + FAIL} tests passed")
 sys.exit(1 if FAIL else 0)
