@@ -1,0 +1,12 @@
+{
+  "invoice":     {"fields": ["date", "company", "total_amount", "due_date"],
+                  "note": "Use the revised/final total if an older amount is voided."},
+  "invoice-zh":  {"fields": ["日期", "公司", "總金額", "到期日"],
+                  "note": "有作廢舊金額時用最終總金額。"},
+  "contract":    {"fields": ["parties", "contract_amount", "expiry_date"],
+                  "note": "Use revised amount/expiry if the contract was amended."},
+  "contract-zh": {"fields": ["甲方", "合約金額", "到期日"],
+                  "note": "有修訂時用修訂後金額同到期日。"},
+  "receipt":     {"fields": ["date", "company", "total_amount"]},
+  "receipt-zh":  {"fields": ["日期", "公司", "總金額"]}
+}
