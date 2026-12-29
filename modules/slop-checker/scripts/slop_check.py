@@ -38,7 +38,13 @@ def check(html: str):
             hits = []
         if hits:
             findings.append({"rule": rule_id, "note": note, "count": len(hits), "hits": hits[:3]})
-    return {"findings": findings, "finding_count": len(findings),
+    flags = [{"kind": f["rule"], "detail": f["note"],
+              "ask": "Fix or justify this template-slop signal before delivery.",
+              "evidence": f["hits"][0]["evidence"] if f["hits"] else "",
+              "line": f["hits"][0]["line"] if f["hits"] else 0,
+              "count": f["count"]} for f in findings]
+    return {"flags": flags, "flag_count": len(flags),
+            "findings": findings, "finding_count": len(findings),
             "verdict": "PASS" if not findings else "REVIEW"}
 
 if __name__ == "__main__":
