@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Deterministic AI-slop / craft checks for a single HTML file.
+Program does the counting; the small model only judges fixes.
+Usage: slop_check.py file.html  -> JSON findings with evidence lines."""
+import json, re, sys
+from pathlib import Path
+
+RULES = [
+    ("purple-blue-gradient", r"linear-gradient\([^)]*(#7c3aed|#8b5cf6|#6366f1|purple|violet|indigo)[^)]*(#3b82f6|#2563eb|blue)", "紫藍漸變係典型 AI 模板味"),
+    ("gradient-text", r"background-clip\s*:\s*text|-webkit-background-clip\s*:\s*text", "漸變字標題，模板味重"),
+    ("emoji-icon", r"<(h[1-6]|li|span|div)[^>]*>\s*[🚀✨🎯💡🔥⭐🎨📊🔒⚡]", "用 emoji 當圖示"),
+    ("lorem-placeholder", r"lorem ipsum|placeholder text|your (text|content) here", "佔位文字未換"),
+    ("generic-cta", r">\s*(Get Started|Learn More|Click Here|Submit)\s*<", "通用 CTA，無講明下一步"),
+    ("img-no-alt", r"<img(?![^>]*\balt=)[^>]*>", "圖片冇 alt"),
+    ("no-lang", r"<html(?![^>]*\blang=)", "html 冇 lang"),
+    ("no-viewport", r"^(?!.*name=[\"']viewport)", "冇 viewport meta（手機會縮放錯）"),
+    ("tiny-touch-target", r"\.(btn|button)[^{]*\{[^}]*height\s*:\s*([0-9]|[123][0-9])px", "按鈕高度可能 <44px 觸控目標"),
+    ("all-rounded-cards", r"border-radius\s*:\s*(1[6-9]|2[0-9]|999)px", "大圓角（多處出現先算）"),
+    ("low-contrast-grey", r"color\s*:\s*#(?:aaa|bbb|ccc|9ca3af|d1d5db)\b", "淺灰字可能對比不足"),
+    ("three-col-feature-grid", r"(grid-template-columns\s*:\s*repeat\(3|class=[\"'][^\"']*grid-cols-3)", "三欄功能格，模板佈局"),
+]
+
+def check(html: str):
+    lines = html.splitlines()
+    findings = []
+    for rule_id, pattern, note in RULES:
+        rx = re.compile(pattern, re.I | re.S)
+        hits = []
+        for i, line in enumerate(lines, 1):
+            for _ in rx.finditer(line):
+                hits.append({"line": i, "evidence": line.strip()[:120]})
+        if rule_id == "no-viewport":
+            if 'name="viewport"' not in html and "name='viewport'" not in html:
+                hits = [{"line": 1, "evidence": "(absent)"}]
+            else:
+                hits = []
+        if rule_id == "all-rounded-cards" and len(hits) < 2:
+            hits = []
+        if hits:
+            findings.append({"rule": rule_id, "note": note, "count": len(hits), "hits": hits[:3]})
+    return {"findings": findings, "finding_count": len(findings),
+            "verdict": "PASS" if not findings else "REVIEW"}
+
+if __name__ == "__main__":
+    html = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
+    print(json.dumps(check(html), ensure_ascii=False, indent=2))
