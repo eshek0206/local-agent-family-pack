@@ -47,6 +47,31 @@ TIME_WORDS = ["per month", "monthly", "per year", "annually", "每月", "每年"
 COMPARISON = ["better than", "more effective", "cheaper than", "比其他",
               "更有效", "平過", "優勝"]
 
+def cap_output(result, limit=6000):
+    """Keep serialized JSON within host tool-result budget. Truncation is
+    explicit: flag_count stays the true total, flags_omitted says how many
+    flags were dropped from the list. Never silently lose flags."""
+    result.setdefault("flags_truncated", False)
+    result.setdefault("flags_omitted", 0)
+    while len(json.dumps(result, ensure_ascii=False, indent=2)) > limit and (
+            result.get("flags") or result.get("numbers_found")
+            or result.get("questions_to_ask")):
+        if result.get("numbers_found"):
+            result["numbers_found"].pop()
+            result["flags_truncated"] = True
+            continue
+        if result.get("questions_to_ask"):
+            result["questions_to_ask"].pop()
+            result["flags_truncated"] = True
+            continue
+        result["flags"].pop()
+        for legacy in ("issues", "findings"):
+            if result.get(legacy):
+                result[legacy].pop()
+        result["flags_truncated"] = True
+        result["flags_omitted"] += 1
+    return result
+
 
 def sentences(text):
     parts = re.split(r"(?<=[.!?。！？\n])\s+", text.strip())
@@ -161,7 +186,7 @@ def check(text):
     if "health_claim_no_evidence" in kinds:
         walk_away.append("Health benefit claimed with no study you can read.")
 
-    return {
+    return cap_output({
         "numbers_found": find_numbers(text),
         "flags": flags,
         "flag_count": len(flags),
@@ -171,7 +196,7 @@ def check(text):
         "verdict_hint": ("high caution" if len(flags) >= 4 else
                          "ask the questions first" if flags else
                          "no structural red flags found; still verify facts"),
-    }
+    })
 
 
 def main():
