@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1 — 2026-12-29 (checklist-verified fixes)
+- Unified checker output schema: claim/doc/slop checkers all emit
+  flags[{kind, detail, ask, evidence, line}] + flag_count (legacy
+  issues/findings keys kept for compatibility).
+- Claim checker catches colloquial paraphrase tactics (Cantonese
+  口語: 冇乜可能蝕 / 精神晒 / 名額就快冇 / 個個都話 / 介紹朋友有著數,
+  plus English equivalents); paraphrase trap sample 2/9 -> 8/9 kinds.
+- Tests 118 -> 127.
+
 ## 0.3.0 — 2026-12-29 (Family Pack: all skills deconstructed, one package)
 - Doc Butler + Context Firewall + Completion Gate (anchor + result-path
   verification) + Claim Checker + Doc Checker + Slop Checker + Trust
