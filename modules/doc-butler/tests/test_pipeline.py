@@ -113,5 +113,18 @@ with tempfile.TemporaryDirectory() as td:
     check("retry fixes fabricated evidence",
           data.get("amount") == "HK$12,500" and errs == [], f"{data} {errs}")
 
+# needs_review path: validation errors drive needs_review=True in extract rows
+src2 = "Total amount: HK$12,500 due 2026-01-15"
+check("needs_review: fabricated evidence flagged",
+      bool(db.validate_extract({"amount": "HK$9,999",
+          "evidence": {"amount": "made up"}}, ["amount"], src2)))
+check("needs_review: missing evidence flagged",
+      bool(db.validate_extract({"amount": "HK$12,500"}, ["amount"], src2)))
+check("needs_review: verbatim evidence clean",
+      db.validate_extract({"amount": "HK$12,500",
+          "evidence": {"amount": "Total amount: HK$12,500"}}, ["amount"], src2) == [])
+check("needs_review: null field not flagged",
+      db.validate_extract({"amount": None}, ["amount"], src2) == [])
+
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)
