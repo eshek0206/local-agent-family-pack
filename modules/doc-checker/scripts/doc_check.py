@@ -28,7 +28,18 @@ def check(text, is_html, source_text=None):
         out_nums=set(re.findall(r"(?<!\d)\d+(?:\.\d+)?(?!\d)",norm(re.sub(r"<[^>]+>"," ",text))))
         for n in sorted(src_nums-out_nums, key=lambda x: float(x)):
             issues.append({"rule":"source_number_missing","line":0,"evidence":n,"desc":"number in source absent from output"})
-    return {"verdict":"REVIEW" if issues else "PASS","issues":issues,"count":len(issues)}
+    ASK={"placeholder":"Fill or remove this placeholder before delivery.",
+     "gap_marker":"Resolve this gap marker; what is the missing content?",
+     "md_bold_residue":"Convert markdown bold to HTML before delivery.",
+     "md_code_residue":"Convert markdown code ticks to HTML before delivery.",
+     "missing_lang":"Add a lang attribute to the html tag.",
+     "missing_title":"Add a non-empty title.",
+     "img_no_alt":"Add alt text to this image.",
+     "source_number_missing":"This source number is absent from the output: dropped or changed?"}
+    flags=[{"kind":i["rule"],"detail":i["desc"],"ask":ASK.get(i["rule"],"Fix before delivery."),
+            "evidence":i["evidence"],"line":i["line"]} for i in issues]
+    return {"verdict":"REVIEW" if issues else "PASS","flags":flags,"flag_count":len(flags),
+            "issues":issues,"count":len(issues)}
 if __name__=="__main__":
     src=open(sys.argv[2],encoding="utf-8").read() if len(sys.argv)>2 else None
     text=open(sys.argv[1],encoding="utf-8").read()
