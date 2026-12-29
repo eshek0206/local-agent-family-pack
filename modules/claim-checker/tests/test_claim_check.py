@@ -53,5 +53,13 @@ expect("honest income pitch: no income flags",
                              "and you may lose money. Risk is stated in the contract.")
             if k.startswith("income_")})
 
+para = kinds("呢個計劃基本上冇乜可能蝕，啲客個個都話好，食咗個人都精神晒。"
+             "好多人都賺到唔少，名額就快冇，介紹朋友仲有著數，價錢 $8,800。")
+for k in ["absolute_claim", "health_claim_no_evidence", "testimonial_only",
+          "pressure_tactic", "referral_no_amount", "income_no_risk"]:
+    expect(f"paraphrase catches {k}", k in para)
+expect("paraphrase flag schema", all(
+    set(f) >= {"kind", "detail", "ask"}
+    for f in check("名額就快冇")["flags"]))
 print(f"\n{PASS}/{PASS + FAIL} tests passed")
 sys.exit(1 if FAIL else 0)
