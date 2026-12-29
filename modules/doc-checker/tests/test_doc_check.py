@@ -40,5 +40,7 @@ expect("thousands comma not false missing",
 expect("md residue ignored in plain text",
        check("**bold** is fine here", False)["verdict"] == "PASS")
 
+expect("unified flags schema", r["flag_count"] == 11 and all(
+    set(f) >= {"kind", "detail", "ask"} for f in r["flags"]))
 print(f"\n{PASS}/{PASS + FAIL} tests passed")
 sys.exit(1 if FAIL else 0)
