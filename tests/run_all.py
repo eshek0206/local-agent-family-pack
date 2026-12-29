@@ -12,6 +12,8 @@ SUITES = [
     "modules/claim-checker/tests/test_claim_check.py",
     "modules/doc-checker/tests/test_doc_check.py",
     "modules/slop-checker/tests/test_slop_check.py",
+    "modules/completion-gate/tests/test_attempts.py",
+    "modules/trust/tests/test_trust.py",
 ]
 
 failed = []
