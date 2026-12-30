@@ -248,6 +248,61 @@ def check_unfinished(report):
     return _field("FAIL", "unfinished must be a list or explicit 'none'")
 
 
+def parse_report_text(text):
+    """Salvage a model-written report before parsing (2026-12-30 polish,
+    from structured-output exploration): small models wrap JSON in code
+    fences or prose even when told not to. Deterministic repairs only --
+    strip fence, extract outermost balanced object, drop trailing commas --
+    and every repair is returned so the verdict can disclose it. Truncated
+    output is NOT repaired into a partial report; it fails with a reason.
+    Returns (report_dict_or_None, repairs_list, error_or_None)."""
+    repairs = []
+    t = str(text).strip()
+    m = re.search(r"```(?:json)?\s*(.*?)```", t, re.S)
+    if m:
+        t = m.group(1).strip()
+        repairs.append("stripped_code_fence")
+    start = t.find("{")
+    if start < 0:
+        return None, repairs, "no JSON object found in report"
+    depth, in_str, esc, end = 0, False, False, None
+    for i in range(start, len(t)):
+        c = t[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+            continue
+        if c == '"':
+            in_str = True
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                end = i
+                break
+    if end is None:
+        return None, repairs, ("report JSON is truncated (unbalanced braces); "
+                               "re-ask the model, do not repair a partial report")
+    if start > 0 or end + 1 < len(t):
+        repairs.append("stripped_surrounding_prose")
+    raw = t[start:end + 1]
+    try:
+        return json.loads(raw), repairs, None
+    except json.JSONDecodeError as e:
+        fixed = re.sub(r",(\s*[}\]])", r"\1", raw)
+        if fixed != raw:
+            try:
+                return json.loads(fixed), repairs + ["removed_trailing_commas"], None
+            except json.JSONDecodeError:
+                pass
+        return None, repairs, f"report JSON parse error: {e.msg} at char {e.pos}"
+
+
 def evaluate(report, base=None, check_path=True):
     if not isinstance(report, dict):
         report = {}
@@ -279,12 +334,18 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         with open(args.report, "r", encoding="utf-8") as f:
-            report = json.load(f)
-    except (OSError, json.JSONDecodeError) as e:
+            report, repairs, error = parse_report_text(f.read())
+    except OSError as e:
         print(json.dumps({"verdict": "REJECT",
                           "summary": f"input error: {e}"}, ensure_ascii=False))
         return 1
+    if error:
+        print(json.dumps({"verdict": "REJECT", "input_repairs": repairs,
+                          "summary": f"input error: {error}"}, ensure_ascii=False))
+        return 1
     result = evaluate(report, base=args.base, check_path=not args.no_check_path)
+    if repairs:
+        result["input_repairs"] = repairs
     text = json.dumps(result, ensure_ascii=False, indent=2)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as f:
