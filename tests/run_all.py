@@ -14,6 +14,7 @@ SUITES = [
     "modules/slop-checker/tests/test_slop_check.py",
     "modules/completion-gate/tests/test_attempts.py",
     "modules/trust/tests/test_trust.py",
+    "modules/json-contract-checker/tests/test_json_contract.py",
 ]
 
 failed = []
