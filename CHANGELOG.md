@@ -1,5 +1,15 @@
 # Changelog
 
+## Gatekeeper Kit 0.3.3 — 2026-12-30
+- Product renamed Local Agent Family Pack -> Gatekeeper Kit.
+- New module json-contract-checker: salvage -> parse -> schema validate
+  for small-model JSON output; never invents values, truncated FAILs.
+  Live A/B (qwen3:8b): schema constraint keeps shape but silently fills
+  wrong values; validator flags them. Leave null/OTHER escape values.
+- Completion gate salvage: parse_report_text() strips code fence/prose,
+  repairs disclosed in verdict, truncated still REJECTs.
+- Tests 147 -> 167, 9 suites.
+
 ## 0.3.2 — 2026-12-29 (checklist gaps closed)
 - Trust checker and needs_review now have dedicated tests.
 - Checker output capped at 6000 chars with explicit flags_truncated /

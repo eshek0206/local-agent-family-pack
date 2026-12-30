@@ -1,11 +1,11 @@
-# Local Agent Family Pack（本地 Agent 技能家族包）
+# Gatekeeper Kit（本地 Agent 守門技能包）
 
 One package that makes a small local model trustworthy.
 **Code does correctness, the model does judgement, the human decides.**
 Verified on Mac mini-class hardware with qwen3:8b (8B). Zero
 dependencies, no network in the checkers, documents stay on your machine.
 
-Version 0.3.2. Tests: 147 across 8 suites (`python3 tests/run_all.py`).
+Version 0.3.3. Tests: 167 across 9 suites (`python3 tests/run_all.py`).
 Checker output is capped at 6000 chars with explicit `flags_truncated`
 / `flags_omitted` (`flag_count` stays the true total). Completion gate
 includes `attempts.py`: 3 consecutive REJECTs archive as failed with an
