@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
-from gate import evaluate  # noqa: E402
+from gate import evaluate, parse_report_text  # noqa: E402
 
 # Temp workspace with real source files the quotes must come from.
 WS = tempfile.mkdtemp(prefix="gate-ws-")
@@ -153,6 +153,26 @@ def main():
         ok = r["verdict"] == expect
         if expect == "REJECT":
             ok = ok and r["fields"]["result_path"]["status"] == "FAIL"
+        print(("PASS " if ok else "FAIL ") + name)
+        passed, failed = passed + ok, failed + (not ok)
+    # 2026-12-30 polish: salvage model-wrapped report JSON, disclose repairs
+    import json as _json
+    good_text = _json.dumps(GOOD)
+    for name, text, expect_repairs, expect_error in [
+        ("plain report parses, no repairs", good_text, [], False),
+        ("fenced report salvaged", "```json\n" + good_text + "\n```",
+         ["stripped_code_fence"], False),
+        ("prose-wrapped report salvaged",
+         "Here is my report: " + good_text + " Done!", ["stripped_surrounding_prose"], False),
+        ("trailing comma repaired", good_text[:-1] + ",}",
+         ["removed_trailing_commas"], False),
+        ("truncated report NOT repaired", good_text[:40], [], True),
+        ("no-json report error", "I finished everything, trust me", [], True),
+    ]:
+        rep, repairs, error = parse_report_text(text)
+        ok = (repairs == expect_repairs) and (bool(error) == expect_error)
+        if not expect_error:
+            ok = ok and evaluate(rep, base=WS)["verdict"] == "ACCEPT"
         print(("PASS " if ok else "FAIL ") + name)
         passed, failed = passed + ok, failed + (not ok)
     print(f"\n{passed}/{passed + failed} tests passed")
